@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <style>
+      html {
+        background: #0b0f0c;
+      }
+      body {
+        margin: 0;
+        font-family: 'Share Tech Mono', monospace;
+        color: #33ff66;
+        text-shadow: 0 0 0.15em rgba(51, 255, 102, 0.6);
+      }
+
+      /* Shared page layout: centered column */
+      .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;      /* horizontal */
+        justify-content: center;  /* vertical */
+        text-align: center;
+        padding: 0 max(16px, 4vw);
+        box-sizing: border-box;
+      }
+
+      /* All sizes scale with the screen (vmin = 1% of the smaller side) */
+      p { margin: 0; }
+      .title    { font-size: clamp(2rem, 7vmin, 14rem); }
+      .subtitle { font-size: clamp(1.1rem, 3.2vmin, 7rem); }
+      .small    { font-size: clamp(0.9rem, 2.2vmin, 4rem); }
+      .gap      { margin-top: 4vmin; }
+
+      a { color: inherit; }
+
+      .qr { margin-top: 3vmin; }
+      .qr svg {
+        display: block;
+        width: clamp(150px, 26vmin, 900px);
+        height: auto;
+        border-radius: 1vmin;
+        box-shadow: 0 0 2vmin rgba(51, 255, 102, 0.6);
+      }
+
+      /* ---------- Glitch effect (main page only) ---------- */
+      /* Cycle: 45s. Two fast bursts (~0.35s each, ~0.2s apart) at the end. */
+
+      .glitch-page {
+        animation: flicker 45s infinite;
+      }
+
+      .glitch {
+        position: relative;
+        animation: glitch-skew 45s infinite;
+      }
+      .glitch::before,
+      .glitch::after {
+        content: attr(data-text);
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        text-shadow: none;
+      }
+      .glitch::before {
+        color: #ff0055;
+        animation: glitch-top 45s infinite;
+      }
+      .glitch::after {
+        color: #00e5ff;
+        animation: glitch-bottom 45s infinite;
+      }
+
+      /* Start 42s into the cycle, so the first glitch happens ~2s after load */
+      .glitch-page,
+      .glitch,
+      .glitch::before,
+      .glitch::after {
+        animation-delay: -42s;
+      }
+
+      /* Offsets in em, so the glitch scales with the text size */
+      @keyframes glitch-top {
+        0%, 97.8%, 98.58%, 99%, 99.78%, 100% {
+          opacity: 0; transform: none; clip-path: inset(0);
+        }
+        /* burst 1 */
+        97.91% { opacity: .8; transform: translate(-.12em, -.04em); clip-path: inset(0 0 65% 0); }
+        98.13% { opacity: .8; transform: translate(.1em, 0);        clip-path: inset(15% 0 55% 0); }
+        98.36% { opacity: .8; transform: translate(-.08em, .04em);  clip-path: inset(5% 0 75% 0); }
+        /* burst 2 */
+        99.11% { opacity: .8; transform: translate(.14em, .02em);   clip-path: inset(20% 0 50% 0); }
+        99.33% { opacity: .8; transform: translate(-.1em, -.04em);  clip-path: inset(0 0 80% 0); }
+        99.56% { opacity: .8; transform: translate(.06em, .04em);   clip-path: inset(30% 0 45% 0); }
+      }
+
+      @keyframes glitch-bottom {
+        0%, 97.8%, 98.58%, 99%, 99.78%, 100% {
+          opacity: 0; transform: none; clip-path: inset(0);
+        }
+        /* burst 1 */
+        97.91% { opacity: .8; transform: translate(.12em, .04em);   clip-path: inset(60% 0 0 0); }
+        98.13% { opacity: .8; transform: translate(-.1em, 0);       clip-path: inset(45% 0 20% 0); }
+        98.36% { opacity: .8; transform: translate(.08em, -.04em);  clip-path: inset(75% 0 5% 0); }
+        /* burst 2 */
+        99.11% { opacity: .8; transform: translate(-.14em, -.02em); clip-path: inset(55% 0 15% 0); }
+        99.33% { opacity: .8; transform: translate(.1em, .04em);    clip-path: inset(80% 0 0 0); }
+        99.56% { opacity: .8; transform: translate(-.06em, -.04em); clip-path: inset(40% 0 35% 0); }
+      }
+
+      @keyframes glitch-skew {
+        0%, 97.8%, 98.47%, 99%, 99.67%, 100% { transform: none; }
+        /* burst 1 */
+        98.02% { transform: skewX(10deg) translateX(-.08em); }
+        98.24% { transform: skewX(-8deg) translateX(.08em); }
+        /* burst 2 */
+        99.22% { transform: skewX(-12deg) translateX(.1em); }
+        99.44% { transform: skewX(6deg) translateX(-.06em); }
+      }
+
+      @keyframes flicker {
+        0%, 97.8%, 98.13%, 98.47%, 99%, 99.33%, 99.67%, 100% { opacity: 1; }
+        /* burst 1 */
+        98.02% { opacity: .5; }
+        98.36% { opacity: .3; }
+        /* burst 2 */
+        99.22% { opacity: .4; }
+        99.56% { opacity: .6; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .glitch-page, .glitch, .glitch::before, .glitch::after { animation: none; }
+      }
+    </style>
+  <link rel="modulepreload" href="/adcie-89cd0c76d32c3d16.js" crossorigin="anonymous" integrity="sha384-xtqPjYkEbr6TtDmqOsYmY1AuYI6eS3UApgdJlzVHVmHgBsDK780XDBwwWMOSsckW"><link rel="preload" href="/adcie-a74ea3b3a2f34a4b_bg.wasm" crossorigin="anonymous" integrity="sha384-niyvkje1+pDdD5ZUx50pLknI1K1CL+uas+8fjFLZcFkhHZBG3K3qQx5t6OQht4U+" as="fetch" type="application/wasm"></head>
+  <body>
+<script type="module">
+import init, * as bindings from '/adcie-89cd0c76d32c3d16.js';
+
+const wasm = await init({ module_or_path: '/adcie-a74ea3b3a2f34a4b_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script><script>"use strict";
+
+(function () {
+
+    const address = '{{__TRUNK_ADDRESS__}}';
+    const base = '{{__TRUNK_WS_BASE__}}';
+    let protocol = '';
+    protocol =
+        protocol
+            ? protocol
+            : window.location.protocol === 'https:'
+                ? 'wss'
+                : 'ws';
+    const url = protocol + '://' + address + base + '.well-known/trunk/ws';
+
+    class Overlay {
+        constructor() {
+            // create an overlay
+            this._overlay = document.createElement("div");
+            const style = this._overlay.style;
+            style.height = "100vh";
+            style.width = "100vw";
+            style.position = "fixed";
+            style.top = "0";
+            style.left = "0";
+            style.backgroundColor = "rgba(222, 222, 222, 0.5)";
+            style.fontFamily = "sans-serif";
+            // not sure that's the right approach
+            style.zIndex = "1000000";
+            style.backdropFilter = "blur(1rem)";
+
+            const container = document.createElement("div");
+            // center it
+            container.style.position = "absolute";
+            container.style.top = "30%";
+            container.style.left = "15%";
+            container.style.maxWidth = "85%";
+
+            this._title = document.createElement("div");
+            this._title.innerText = "Build failure";
+            this._title.style.paddingBottom = "2rem";
+            this._title.style.fontSize = "2.5rem";
+
+            this._message = document.createElement("div");
+            this._message.style.whiteSpace = "pre-wrap";
+
+            const icon= document.createElement("div");
+            icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#dc3545" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>';
+            this._title.prepend(icon);
+
+            container.append(this._title, this._message);
+            this._overlay.append(container);
+
+            this._inject();
+            window.setInterval(() => {
+                this._inject();
+            }, 250);
+        }
+
+        set reason(reason) {
+            this._message.textContent = reason;
+        }
+
+        _inject() {
+            if (!this._overlay.isConnected) {
+                // prepend it
+                document.body?.prepend(this._overlay);
+            }
+        }
+
+    }
+
+    class Client {
+        constructor(url) {
+            this.url = url;
+            this.poll_interval = 5000;
+            this._overlay = null;
+        }
+
+        start() {
+            const ws = new WebSocket(this.url);
+            ws.onmessage = (ev) => {
+                const msg = JSON.parse(ev.data);
+                switch (msg.type) {
+                    case "reload":
+                        this.reload();
+                        break;
+                    case "buildFailure":
+                        this.buildFailure(msg.data)
+                        break;
+                }
+            };
+            ws.onclose = () => this.onclose();
+        }
+
+        onclose() {
+            window.setTimeout(
+                () => {
+                    // when we successfully reconnect, we'll force a
+                    // reload (since we presumably lost connection to
+                    // trunk due to it being killed, so it will have
+                    // rebuilt on restart)
+                    const ws = new WebSocket(this.url);
+                    ws.onopen = () => window.location.reload();
+                    ws.onclose = () => this.onclose();
+                },
+                this.poll_interval);
+        }
+
+        reload() {
+            window.location.reload();
+        }
+
+        buildFailure({reason}) {
+            // also log the console
+            console.error("Build failed:", reason);
+
+            console.debug("Overlay", this._overlay);
+
+            if (!this._overlay) {
+                this._overlay = new Overlay();
+            }
+            this._overlay.reason = reason;
+        }
+    }
+
+    new Client(url).start();
+
+})()
+</script></body>
+</html>

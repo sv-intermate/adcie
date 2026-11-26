@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <base data-trunk-public-url />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <style>
+      html {
+        background: #0b0f0c;
+      }
+      body {
+        margin: 0;
+        font-family: 'Share Tech Mono', monospace;
+        color: #33ff66;
+        text-shadow: 0 0 0.15em rgba(51, 255, 102, 0.6);
+      }
+
+      /* Shared page layout: centered column */
+      .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;      /* horizontal */
+        justify-content: center;  /* vertical */
+        text-align: center;
+        padding: 0 max(16px, 4vw);
+        box-sizing: border-box;
+      }
+
+      /* All sizes scale with the screen (vmin = 1% of the smaller side) */
+      p { margin: 0; }
+      .title    { font-size: clamp(2rem, 7vmin, 14rem); }
+      .subtitle { font-size: clamp(1.1rem, 3.2vmin, 7rem); }
+      .small    { font-size: clamp(0.9rem, 2.2vmin, 4rem); }
+      .gap      { margin-top: 4vmin; }
+
+      a { color: inherit; }
+
+      .qr { margin-top: 3vmin; }
+      .qr svg {
+        display: block;
+        width: clamp(150px, 26vmin, 900px);
+        height: auto;
+        border-radius: 1vmin;
+        box-shadow: 0 0 2vmin rgba(51, 255, 102, 0.6);
+      }
+
+      /* ---------- Glitch effect (main page only) ---------- */
+      /* Cycle: 45s. Two fast bursts (~0.35s each, ~0.2s apart) at the end. */
+
+      .glitch-page {
+        animation: flicker 45s infinite;
+      }
+
+      .glitch {
+        position: relative;
+        animation: glitch-skew 45s infinite;
+      }
+      .glitch::before,
+      .glitch::after {
+        content: attr(data-text);
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        text-shadow: none;
+      }
+      .glitch::before {
+        color: #ff0055;
+        animation: glitch-top 45s infinite;
+      }
+      .glitch::after {
+        color: #00e5ff;
+        animation: glitch-bottom 45s infinite;
+      }
+
+      /* Start 42s into the cycle, so the first glitch happens ~2s after load */
+      .glitch-page,
+      .glitch,
+      .glitch::before,
+      .glitch::after {
+        animation-delay: -42s;
+      }
+
+      /* Offsets in em, so the glitch scales with the text size */
+      @keyframes glitch-top {
+        0%, 97.8%, 98.58%, 99%, 99.78%, 100% {
+          opacity: 0; transform: none; clip-path: inset(0);
+        }
+        /* burst 1 */
+        97.91% { opacity: .8; transform: translate(-.12em, -.04em); clip-path: inset(0 0 65% 0); }
+        98.13% { opacity: .8; transform: translate(.1em, 0);        clip-path: inset(15% 0 55% 0); }
+        98.36% { opacity: .8; transform: translate(-.08em, .04em);  clip-path: inset(5% 0 75% 0); }
+        /* burst 2 */
+        99.11% { opacity: .8; transform: translate(.14em, .02em);   clip-path: inset(20% 0 50% 0); }
+        99.33% { opacity: .8; transform: translate(-.1em, -.04em);  clip-path: inset(0 0 80% 0); }
+        99.56% { opacity: .8; transform: translate(.06em, .04em);   clip-path: inset(30% 0 45% 0); }
+      }
+
+      @keyframes glitch-bottom {
+        0%, 97.8%, 98.58%, 99%, 99.78%, 100% {
+          opacity: 0; transform: none; clip-path: inset(0);
+        }
+        /* burst 1 */
+        97.91% { opacity: .8; transform: translate(.12em, .04em);   clip-path: inset(60% 0 0 0); }
+        98.13% { opacity: .8; transform: translate(-.1em, 0);       clip-path: inset(45% 0 20% 0); }
+        98.36% { opacity: .8; transform: translate(.08em, -.04em);  clip-path: inset(75% 0 5% 0); }
+        /* burst 2 */
+        99.11% { opacity: .8; transform: translate(-.14em, -.02em); clip-path: inset(55% 0 15% 0); }
+        99.33% { opacity: .8; transform: translate(.1em, .04em);    clip-path: inset(80% 0 0 0); }
+        99.56% { opacity: .8; transform: translate(-.06em, -.04em); clip-path: inset(40% 0 35% 0); }
+      }
+
+      @keyframes glitch-skew {
+        0%, 97.8%, 98.47%, 99%, 99.67%, 100% { transform: none; }
+        /* burst 1 */
+        98.02% { transform: skewX(10deg) translateX(-.08em); }
+        98.24% { transform: skewX(-8deg) translateX(.08em); }
+        /* burst 2 */
+        99.22% { transform: skewX(-12deg) translateX(.1em); }
+        99.44% { transform: skewX(6deg) translateX(-.06em); }
+      }
+
+      @keyframes flicker {
+        0%, 97.8%, 98.13%, 98.47%, 99%, 99.33%, 99.67%, 100% { opacity: 1; }
+        /* burst 1 */
+        98.02% { opacity: .5; }
+        98.36% { opacity: .3; }
+        /* burst 2 */
+        99.22% { opacity: .4; }
+        99.56% { opacity: .6; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .glitch-page, .glitch, .glitch::before, .glitch::after { animation: none; }
+      }
+    </style>
+  </head>
+  <body></body>
+</html>
