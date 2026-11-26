@@ -74,7 +74,7 @@ fn InfoPage() -> impl IntoView {
         <main class="page">
             <p class="title">"Join the CIE++"</p>
             <p class="subtitle gap">"The CIE++ is the board supporting organ that maintains crucial Intermate infrastructure."</p>
-            <p class="subtitle gap">"Projects such as the screens, the server, RGB lightning in the Foosball table, the card linking system for Twelve, Privacy compliance, and more."</p>
+            <p class="subtitle gap">"Projects such as the screens, the server, RGB lighting in the Foosball table, the card linking system for Twelve, Privacy compliance, and more."</p>
             <p class="subtitle gap">"Although we are awesome, we are in need of more people. So Join the CIE++"</p>
             <p class="subtitle gap">"Can't code? No worries, half our systems are UI based anyways."</p>
             <p class="subtitle">"You just need to be enthusiastic about technology."</p>
