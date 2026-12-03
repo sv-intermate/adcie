@@ -1,11 +1,19 @@
+use leptos::html;
 use leptos::mount::mount_to_body;
 use leptos::prelude::*;
 use leptos_router::components::{Route, Router, Routes};
 use leptos_router::hooks::use_location;
 use leptos_router::path;
 use percent_encoding::percent_decode_str;
-use qrcode::QrCode;
 use qrcode::render::svg;
+use qrcode::QrCode;
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use wasm_bindgen::prelude::*;
+use wasm_bindgen::JsCast;
+use web_sys::HtmlElement;
 
 fn main() {
     // Shows panics in the browser console instead of failing silently
@@ -15,7 +23,6 @@ fn main() {
 
 /// "" on a custom domain, own server or locally;
 /// "/repo-name" on username.github.io/repo-name.
-/// Read from the <base> tag that Trunk fills in at build time.
 fn base_path() -> String {
     let origin = window().location().origin().unwrap_or_default();
     let base = document().base_uri().ok().flatten().unwrap_or_default();
@@ -88,15 +95,170 @@ fn QrLink(#[prop(into)] path: String) -> impl IntoView {
     let origin = window().location().origin().unwrap_or_default();
     let url = format!("{origin}{}/{}", base_path(), path.trim_start_matches('/'));
 
+    // Modules use currentColor and the quiet zone is transparent, so the
+    // bounce code can recolor the QR just by changing the CSS `color`.
     let svg_code = QrCode::new(url.as_bytes())
         .map(|code| {
             code.render::<svg::Color>()
                 .min_dimensions(200, 200)
-                .dark_color(svg::Color("#33ff66")) // terminal green
-                .light_color(svg::Color("#0b0f0c")) // page background
+                .dark_color(svg::Color("currentColor"))
+                .light_color(svg::Color("transparent"))
                 .build()
         })
         .unwrap_or_default();
 
-    view! { <div class="qr" inner_html=svg_code></div> }
+    let node = NodeRef::<html::Div>::new();
+
+    // Stop the animation loop when this component is removed
+    let stop = Arc::new(AtomicBool::new(false));
+    {
+        let stop = stop.clone();
+        on_cleanup(move || stop.store(true, Ordering::Relaxed));
+    }
+
+    Effect::new(move |_| {
+        if let Some(el) = node.get() {
+            start_bounce(el.into(), stop.clone());
+        }
+    });
+
+    view! { <div class="qr" node_ref=node inner_html=svg_code></div> }
+}
+
+// ---------- DVD-style bouncing ----------
+
+const PALETTE: [&str; 6] = ["#33ff66", "#00e5ff", "#ff0055", "#ffb000", "#b266ff", "#ffffff"];
+const DISCO_MS: f64 = 6000.0;
+const SPEED: f64 = 0.10; // fraction of the screen's smaller side per second
+const CORNER_TOLERANCE: f64 = 0.04; // how close to a corner counts as a corner
+
+struct Bounce {
+    init: bool,
+    x: f64,
+    y: f64,
+    dx: f64,
+    dy: f64,
+    last: f64,
+    color_idx: usize,
+    disco_until: f64,
+    was_disco: bool,
+}
+
+fn start_bounce(el: HtmlElement, stop: Arc<AtomicBool>) {
+    let win = window();
+    let root: Option<HtmlElement> = document()
+        .document_element()
+        .and_then(|e| e.dyn_into::<HtmlElement>().ok());
+
+    let state = Rc::new(RefCell::new(Bounce {
+        init: false,
+        x: 0.0,
+        y: 0.0,
+        dx: 1.0,
+        dy: 1.0,
+        last: 0.0,
+        color_idx: 0,
+        disco_until: 0.0,
+        was_disco: false,
+    }));
+
+    let f: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>> = Rc::new(RefCell::new(None));
+    let g = f.clone();
+
+    *g.borrow_mut() = Some(Closure::wrap(Box::new(move |ts: f64| {
+        if stop.load(Ordering::Relaxed) {
+            // Dropping the closure ends the loop
+            f.borrow_mut().take();
+            return;
+        }
+
+        let win = window();
+        let vw = win.inner_width().ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
+        let vh = win.inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
+        let w = el.offset_width() as f64;
+        let h = el.offset_height() as f64;
+
+        {
+            let mut s = state.borrow_mut();
+
+            if !s.init {
+                s.x = vw * 0.3;
+                s.y = vh * 0.2;
+                s.last = ts;
+                s.init = true;
+            }
+
+            let dt = ((ts - s.last) / 1000.0).min(0.05);
+            s.last = ts;
+
+            let unit = vw.min(vh);
+            let speed = unit * SPEED;
+            // Different x/y speeds so the path doesn't repeat quickly
+            s.x += s.dx * speed * dt;
+            s.y += s.dy * speed * 0.78 * dt;
+
+            let (mut hit_x, mut hit_y) = (false, false);
+            if s.x <= 0.0 {
+                s.x = 0.0;
+                s.dx = 1.0;
+                hit_x = true;
+            } else if s.x + w >= vw {
+                s.x = (vw - w).max(0.0);
+                s.dx = -1.0;
+                hit_x = true;
+            }
+            if s.y <= 0.0 {
+                s.y = 0.0;
+                s.dy = 1.0;
+                hit_y = true;
+            } else if s.y + h >= vh {
+                s.y = (vh - h).max(0.0);
+                s.dy = -1.0;
+                hit_y = true;
+            }
+
+            if hit_x || hit_y {
+                let tol = unit * CORNER_TOLERANCE;
+                let near_x = s.x < tol || s.x + w > vw - tol;
+                let near_y = s.y < tol || s.y + h > vh - tol;
+                let corner = (hit_x && near_y) || (hit_y && near_x);
+
+                if corner {
+                    s.disco_until = ts + DISCO_MS;
+                } else {
+                    s.color_idx = (s.color_idx + 1) % PALETTE.len();
+                }
+            }
+
+            let st = el.style();
+            let _ = st.set_property(
+                "transform",
+                &format!("translate3d({:.1}px, {:.1}px, 0)", s.x, s.y),
+            );
+
+            let disco = ts < s.disco_until;
+            if disco {
+                let hue = (ts * 0.7) % 360.0;
+                let _ = st.set_property("color", &format!("hsl({hue:.0}, 100%, 55%)"));
+                if let Some(root) = &root {
+                    let bg = format!("hsl({:.0}, 80%, 10%)", (hue + 180.0) % 360.0);
+                    let _ = root.style().set_property("background", &bg);
+                }
+            } else {
+                let _ = st.set_property("color", PALETTE[s.color_idx]);
+                if s.was_disco {
+                    if let Some(root) = &root {
+                        let _ = root.style().remove_property("background");
+                    }
+                }
+            }
+            s.was_disco = disco;
+        }
+
+        let _ = win.request_animation_frame(
+            f.borrow().as_ref().unwrap().as_ref().unchecked_ref(),
+        );
+    }) as Box<dyn FnMut(f64)>));
+
+    let _ = win.request_animation_frame(g.borrow().as_ref().unwrap().as_ref().unchecked_ref());
 }

@@ -39,104 +39,114 @@
 
       a { color: inherit; }
 
-      .qr { margin-top: 3vmin; }
+      /* Bouncing QR: positioned by the Rust code via transform */
+      .qr {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        line-height: 0;
+        color: #33ff66;               /* the QR modules; changed by the bounce code */
+        background: #0b0f0c;
+        border-radius: 1vmin;
+        box-shadow: 0 0 2vmin currentColor;
+        will-change: transform;
+      }
       .qr svg {
         display: block;
-        width: clamp(150px, 26vmin, 900px);
+        width: clamp(150px, 20vmin, 700px);
         height: auto;
-        border-radius: 1vmin;
-        box-shadow: 0 0 2vmin rgba(51, 255, 102, 0.6);
       }
 
-      /* ---------- Glitch effect (main page only) ---------- */
-      /* Cycle: 45s. Two fast bursts (~0.35s each, ~0.2s apart) at the end. */
+      /* Text stays in front of the QR */
+      .page p { position: relative; z-index: 1; }
 
-      .glitch-page {
-        animation: flicker 45s infinite;
-      }
 
-      .glitch {
-        position: relative;
-        animation: glitch-skew 45s infinite;
-      }
-      .glitch::before,
-      .glitch::after {
-        content: attr(data-text);
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        pointer-events: none;
-        text-shadow: none;
-      }
-      .glitch::before {
-        color: #ff0055;
-        animation: glitch-top 45s infinite;
-      }
-      .glitch::after {
-        color: #00e5ff;
-        animation: glitch-bottom 45s infinite;
-      }
+    .glitch-page {
+      animation: flicker 300s infinite;
+    }
 
-      /* Start 42s into the cycle, so the first glitch happens ~2s after load */
-      .glitch-page,
-      .glitch,
-      .glitch::before,
-      .glitch::after {
-        animation-delay: -42s;
-      }
+    .glitch {
+      position: relative;
+      animation: glitch-skew 300s infinite;
+    }
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      text-shadow: none;
+    }
+    .glitch::before {
+      color: #ff0055;
+      animation: glitch-top 300s infinite;
+    }
+    .glitch::after {
+      color: #00e5ff;
+      animation: glitch-bottom 300s infinite;
+    }
 
-      /* Offsets in em, so the glitch scales with the text size */
-      @keyframes glitch-top {
-        0%, 97.8%, 98.58%, 99%, 99.78%, 100% {
-          opacity: 0; transform: none; clip-path: inset(0);
-        }
-        /* burst 1 */
-        97.91% { opacity: .8; transform: translate(-.12em, -.04em); clip-path: inset(0 0 65% 0); }
-        98.13% { opacity: .8; transform: translate(.1em, 0);        clip-path: inset(15% 0 55% 0); }
-        98.36% { opacity: .8; transform: translate(-.08em, .04em);  clip-path: inset(5% 0 75% 0); }
-        /* burst 2 */
-        99.11% { opacity: .8; transform: translate(.14em, .02em);   clip-path: inset(20% 0 50% 0); }
-        99.33% { opacity: .8; transform: translate(-.1em, -.04em);  clip-path: inset(0 0 80% 0); }
-        99.56% { opacity: .8; transform: translate(.06em, .04em);   clip-path: inset(30% 0 45% 0); }
-      }
+    /* Start 297s into the cycle, so the first glitch happens ~2s after load */
+    .glitch-page,
+    .glitch,
+    .glitch::before,
+    .glitch::after {
+      animation-delay: -297s;
+    }
 
-      @keyframes glitch-bottom {
-        0%, 97.8%, 98.58%, 99%, 99.78%, 100% {
-          opacity: 0; transform: none; clip-path: inset(0);
-        }
-        /* burst 1 */
-        97.91% { opacity: .8; transform: translate(.12em, .04em);   clip-path: inset(60% 0 0 0); }
-        98.13% { opacity: .8; transform: translate(-.1em, 0);       clip-path: inset(45% 0 20% 0); }
-        98.36% { opacity: .8; transform: translate(.08em, -.04em);  clip-path: inset(75% 0 5% 0); }
-        /* burst 2 */
-        99.11% { opacity: .8; transform: translate(-.14em, -.02em); clip-path: inset(55% 0 15% 0); }
-        99.33% { opacity: .8; transform: translate(.1em, .04em);    clip-path: inset(80% 0 0 0); }
-        99.56% { opacity: .8; transform: translate(-.06em, -.04em); clip-path: inset(40% 0 35% 0); }
+    @keyframes glitch-top {
+      0%, 99.67%, 99.787%, 99.85%, 99.967%, 100% {
+        opacity: 0; transform: none; clip-path: inset(0);
       }
+      /* burst 1 */
+      99.687% { opacity: .8; transform: translate(-.12em, -.04em); clip-path: inset(0 0 65% 0); }
+      99.72%  { opacity: .8; transform: translate(.1em, 0);        clip-path: inset(15% 0 55% 0); }
+      99.754% { opacity: .8; transform: translate(-.08em, .04em);  clip-path: inset(5% 0 75% 0); }
+      /* burst 2 */
+      99.867% { opacity: .8; transform: translate(.14em, .02em);   clip-path: inset(20% 0 50% 0); }
+      99.9%   { opacity: .8; transform: translate(-.1em, -.04em);  clip-path: inset(0 0 80% 0); }
+      99.934% { opacity: .8; transform: translate(.06em, .04em);   clip-path: inset(30% 0 45% 0); }
+    }
 
-      @keyframes glitch-skew {
-        0%, 97.8%, 98.47%, 99%, 99.67%, 100% { transform: none; }
-        /* burst 1 */
-        98.02% { transform: skewX(10deg) translateX(-.08em); }
-        98.24% { transform: skewX(-8deg) translateX(.08em); }
-        /* burst 2 */
-        99.22% { transform: skewX(-12deg) translateX(.1em); }
-        99.44% { transform: skewX(6deg) translateX(-.06em); }
+    @keyframes glitch-bottom {
+      0%, 99.67%, 99.787%, 99.85%, 99.967%, 100% {
+        opacity: 0; transform: none; clip-path: inset(0);
       }
+      /* burst 1 */
+      99.687% { opacity: .8; transform: translate(.12em, .04em);   clip-path: inset(60% 0 0 0); }
+      99.72%  { opacity: .8; transform: translate(-.1em, 0);       clip-path: inset(45% 0 20% 0); }
+      99.754% { opacity: .8; transform: translate(.08em, -.04em);  clip-path: inset(75% 0 5% 0); }
+      /* burst 2 */
+      99.867% { opacity: .8; transform: translate(-.14em, -.02em); clip-path: inset(55% 0 15% 0); }
+      99.9%   { opacity: .8; transform: translate(.1em, .04em);    clip-path: inset(80% 0 0 0); }
+      99.934% { opacity: .8; transform: translate(-.06em, -.04em); clip-path: inset(40% 0 35% 0); }
+    }
 
-      @keyframes flicker {
-        0%, 97.8%, 98.13%, 98.47%, 99%, 99.33%, 99.67%, 100% { opacity: 1; }
-        /* burst 1 */
-        98.02% { opacity: .5; }
-        98.36% { opacity: .3; }
-        /* burst 2 */
-        99.22% { opacity: .4; }
-        99.56% { opacity: .6; }
-      }
+    @keyframes glitch-skew {
+      0%, 99.67%, 99.771%, 99.85%, 99.951%, 100% { transform: none; }
+      /* burst 1 */
+      99.703% { transform: skewX(10deg) translateX(-.08em); }
+      99.736% { transform: skewX(-8deg) translateX(.08em); }
+      /* burst 2 */
+      99.883% { transform: skewX(-12deg) translateX(.1em); }
+      99.916% { transform: skewX(6deg) translateX(-.06em); }
+    }
 
-      @media (prefers-reduced-motion: reduce) {
-        .glitch-page, .glitch, .glitch::before, .glitch::after { animation: none; }
-      }
+    @keyframes flicker {
+      0%, 99.67%, 99.72%, 99.771%, 99.85%, 99.9%, 99.951%, 100% { opacity: 1; }
+      /* burst 1 */
+      99.703% { opacity: .5; }
+      99.754% { opacity: .3; }
+      /* burst 2 */
+      99.883% { opacity: .4; }
+      99.934% { opacity: .6; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glitch-page, .glitch, .glitch::before, .glitch::after { animation: none; }
+    }
     </style>
   </head>
   <body></body>
