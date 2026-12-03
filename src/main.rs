@@ -132,6 +132,10 @@ const DISCO_MS: f64 = 6000.0;
 const SPEED: f64 = 0.10; // fraction of the screen's smaller side per second
 const CORNER_TOLERANCE: f64 = 0.04; // how close to a corner counts as a corner
 
+// Text positions, in steps of 0.12em. Every move changes BOTH x and y by one
+// full step, so strokes in both directions end up on pixels that were off.
+const SHIFTS: [(i32, i32); 4] = [(0, -1), (1, 0), (0, 1), (-1, 0)];
+
 struct Bounce {
     init: bool,
     x: f64,
@@ -142,6 +146,7 @@ struct Bounce {
     color_idx: usize,
     disco_until: f64,
     was_disco: bool,
+    shift_idx: usize,
 }
 
 fn start_bounce(el: HtmlElement, stop: Arc<AtomicBool>) {
@@ -160,6 +165,7 @@ fn start_bounce(el: HtmlElement, stop: Arc<AtomicBool>) {
         color_idx: 0,
         disco_until: 0.0,
         was_disco: false,
+        shift_idx: 0,
     }));
 
     let f: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>> = Rc::new(RefCell::new(None));
@@ -218,6 +224,15 @@ fn start_bounce(el: HtmlElement, stop: Arc<AtomicBool>) {
             }
 
             if hit_x || hit_y {
+                // Burn-in protection: nudge the text to its next position
+                s.shift_idx = (s.shift_idx + 1) % SHIFTS.len();
+                if let Some(root) = &root {
+                    let (sx, sy) = SHIFTS[s.shift_idx];
+                    let st = root.style();
+                    let _ = st.set_property("--sx", &sx.to_string());
+                    let _ = st.set_property("--sy", &sy.to_string());
+                }
+
                 let tol = unit * CORNER_TOLERANCE;
                 let near_x = s.x < tol || s.x + w > vw - tol;
                 let near_y = s.y < tol || s.y + h > vh - tol;

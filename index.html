@@ -39,14 +39,15 @@
 
       a { color: inherit; }
 
+            /* Bouncing QR: positioned by the Rust code via transform */
       /* Bouncing QR: positioned by the Rust code via transform */
       .qr {
         position: fixed;
         top: 0;
         left: 0;
-        z-index: 0;
+        z-index: 10;                  /* in front of the text */
         line-height: 0;
-        color: #33ff66;               /* the QR modules; changed by the bounce code */
+        color: #33ff66;
         background: #0b0f0c;
         border-radius: 1vmin;
         box-shadow: 0 0 2vmin currentColor;
@@ -58,8 +59,12 @@
         height: auto;
       }
 
-      /* Text stays in front of the QR */
-      .page p { position: relative; z-index: 1; }
+      /* Burn-in protection: the Rust code changes --sx / --sy (-1, 0 or 1) on every bounce.
+        `translate` is a separate property, so it doesn't clash with the glitch transforms. */
+      .page p {
+        translate: calc(var(--sx, 0) * 0.12em) calc(var(--sy, 0) * 0.12em);
+        transition: translate 0.5s ease;
+      }
 
 
     .glitch-page {
